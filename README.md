@@ -53,7 +53,7 @@ The dataset consists of **3,670 images** distributed across five classes:
   * **Training:** 70%
   * **Validation:** 15%
   * **Test:** 15%
-* Additional experiments performed using **grayscale images**
+* Additional experiments were conducted using the same dataset converted to **grayscale images** in order to evaluate the contribution of color information to the model’s performance.
 
 ---
 
@@ -87,7 +87,11 @@ All models used:
 
 ### Hyperparameter Optimization
 
-Hyperparameter tuning was performed using **Hyperband** (via Keras Tuner), resulting in the best-performing architecture:
+To identify the optimal model configuration, hyperparameter tuning was applied starting from the third baseline architecture. For this purpose, **Hyperband** from the `keras_tuner` library was used.
+
+Hyperband iteratively trains multiple models with different hyperparameter configurations for a limited number of epochs and gradually allocates more resources to the best-performing candidates. This makes it possible to efficiently explore the search space while keeping computational costs under control.
+
+The best-performing architecture obtained is:
 
 * Conv layers: **64, 64, 128 filters**
 * Dense layers: **64, 64, 16 neurons**
@@ -95,22 +99,42 @@ Hyperparameter tuning was performed using **Hyperband** (via Keras Tuner), resul
 
 ---
 
-### Regularization (Dropout)
+### Final Model
 
-Dropout layers were introduced in the dense section to reduce overfitting.
+Using the optimal configuration identified through Hyperband, the final model was trained for **70 epochs**, achieving:
 
-* Final accuracy with dropout: **77.64%**
-* Improved generalization compared to baseline models
+* Final accuracy: **82.55%**
+* Maximum accuracy: **82.91%**
+
+During training, the **ReduceLROnPlateau** callback from Keras was used to dynamically adjust the learning rate.
+
+This callback monitors a selected performance metric (such as validation loss or accuracy) and reduces the learning rate when improvements stagnate. This helps the model converge more effectively by enabling finer updates in later training stages, improving both performance and stability.
 
 ---
 
-### Grayscale Experiments
+### Final Model with Regularization (Dropout)
 
-The same architecture was tested on grayscale images:
+To address overfitting, **dropout layers** were added in the dense part of the network.
+
+The model was trained for **70 epochs**, resulting in:
+
+* Final accuracy: **77.64%**
+* Maximum accuracy: **77.64%**
+
+Although dropout is meant to improve generalization by randomly deactivating neurons during training, in this case it slightly reduced performance compared to the non-regularized model. This suggests that further tuning of the dropout rate may be needed.
+
+---
+
+### Final Model – Grayscale Experiments
+
+The same architecture was also evaluated using a dataset converted to **grayscale images**. The only change in the model was the input shape, adjusted to **(224, 224, 1)** to account for the single-channel format.
+
+The model was trained for **70 epochs**, achieving:
 
 * Final accuracy: **71.09%**
+* Maximum accuracy: **71.09%**
 
-This highlights the importance of **color information** in flower classification tasks.
+These results highlight the importance of **color information** in flower classification tasks, as performance dropped significantly when color features were removed.
 
 ---
 
